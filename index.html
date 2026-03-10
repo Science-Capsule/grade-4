@@ -3,148 +3,305 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لعبة العلوم التفاعلية - المفهوم الأول</title>
+    <title>كبسولة العلوم التفاعلية</title>
     <style>
         :root {
-            --primary-color: #2c3e50;
-            --secondary-color: #3498db;
-            --success-color: #2ecc71;
-            --error-color: #e74c3c;
-            --bg-color: #f0f3f4;
+            --primary-bg: #e0f7fa; /* Light Cyan */
+            --capsule-bg: #ffffff;
+            --accent-color: #0288d1; /* Vivid Blue */
+            --hover-accent: #03a9f4;
+            --text-color: #263238;
+            --success-color: #66bb6a; /* Pastel Green */
+            --success-dark: #388e3c;
+            --error-color: #ef5350; /* Pastel Red */
+            --error-dark: #d32f2f;
+            --score-bg: #fff9c4; /* Light Yellow */
+            --progress-bg: #b3e5fc;
+            --button-shadow: 0 5px 15px rgba(2, 136, 209, 0.3);
+            --correct-shadow: 0 5px 15px rgba(102, 187, 106, 0.4);
+            --wrong-shadow: 0 5px 15px rgba(239, 83, 80, 0.4);
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
+            font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-bg);
+            /* Animated background gradient */
+            background-image: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 50%, #81d4fa 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
+            overflow-x: hidden;
+            color: var(--text-color);
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Abstract geometric shapes in background */
+        body::before {
+            content: '';
+            position: absolute;
+            top: -50px; left: -50px;
+            width: 200px; height: 200px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            z-index: -1;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            bottom: -80px; right: -80px;
+            width: 300px; height: 300px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            z-index: -1;
+            animation: float 8s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
         }
 
         #quiz-container {
-            background: white;
-            padding: 2rem;
-            border-radius: 20px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            background: var(--capsule-bg);
+            padding: 3rem;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1), 0 10px 20px rgba(0,0,0,0.05);
             width: 90%;
-            max-width: 600px;
+            max-width: 650px;
             text-align: center;
+            position: relative;
+            transition: all 0.5s ease-in-out;
+            border: 2px solid rgba(255,255,255,0.5);
+            backdrop-filter: blur(10px);
         }
 
         .header {
-            color: var(--primary-color);
-            margin-bottom: 20px;
-            border-bottom: 3px solid var(--secondary-color);
-            padding-bottom: 10px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .header h2 {
+            font-size: 2.2rem;
+            color: var(--accent-color);
+            margin: 0 0 5px 0;
+            font-weight: 800;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        /* Capsule Icon */
+        .header-icon {
+            font-size: 3rem;
+            margin-bottom: -15px;
+            color: #ffd600; /* Bright yellow lamp */
+            display: inline-block;
+            animation: pulseIcon 2s infinite;
+        }
+
+        @keyframes pulseIcon {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 12px;
+            background: var(--progress-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        #progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4fc3f7, var(--accent-color));
+            width: 0%;
+            transition: width 0.4s ease-out, background 0.4s ease;
+            border-radius: 10px;
         }
 
         .question {
-            font-size: 1.4rem;
-            margin-bottom: 25px;
-            color: #333;
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 35px;
+            color: var(--text-color);
+            line-height: 1.4;
+            transition: opacity 0.3s ease;
         }
 
         .options {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 15px;
+            gap: 20px;
         }
 
         .option-btn {
-            padding: 15px;
-            font-size: 1.1rem;
-            border: 2px solid #ddd;
-            border-radius: 12px;
-            background: white;
+            padding: 18px 25px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 20px;
+            background: #f1f8e9; /* Very light green */
+            color: var(--text-color);
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
         }
 
-        .option-btn:hover {
-            border-color: var(--secondary-color);
-            background: #f7fbfe;
+        .option-btn:hover:not(:disabled) {
+            background-color: var(--accent-color);
+            color: white;
+            transform: translateY(-5px);
+            box-shadow: var(--button-shadow);
+        }
+
+        /* Click effect */
+        .option-btn:active {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
 
         .correct {
             background-color: var(--success-color) !important;
             color: white !important;
-            border-color: #27ae60 !important;
+            box-shadow: var(--correct-shadow) !important;
+            animation: correctPulse 0.5s;
+        }
+
+        .correct-answer-show {
+            background-color: rgba(102, 187, 106, 0.2) !important;
+            border: 3px solid var(--success-color);
         }
 
         .wrong {
             background-color: var(--error-color) !important;
             color: white !important;
-            border-color: #c0392b !important;
+            box-shadow: var(--wrong-shadow) !important;
+            animation: wrongShake 0.5s;
+        }
+
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            15%, 45%, 75% { transform: translateX(-10px); }
+            30%, 60%, 90% { transform: translateX(10px); }
         }
 
         #score-container {
             display: none;
+            padding: 2rem;
+            background: var(--score-bg);
+            border-radius: 30px;
+            border: 2px dashed #ffd54f;
+            animation: finalScorePop 0.8s ease;
         }
 
-        .progress-bar {
-            height: 10px;
-            background: #eee;
-            border-radius: 5px;
-            margin-bottom: 20px;
-            overflow: hidden;
+        @keyframes finalScorePop {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
         }
 
-        #progress {
-            height: 100%;
-            background: var(--secondary-color);
-            width: 0%;
-            transition: width 0.3s ease;
+        #score-container h1 {
+            color: var(--success-dark);
+            font-size: 3rem;
+            margin-top: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .final-score-text {
+            font-size: 1.8rem;
+            margin: 20px 0;
+            font-weight: 700;
+        }
+
+        #final-score {
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--accent-color);
         }
 
         .btn-restart {
-            margin-top: 20px;
-            padding: 12px 30px;
-            font-size: 1.2rem;
-            background: var(--secondary-color);
-            color: white;
+            margin-top: 30px;
+            padding: 15px 40px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            background-color: #ffd600; /* Bright gold */
+            color: #333;
             border: none;
-            border-radius: 10px;
+            border-radius: 20px;
             cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 214, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .btn-restart:hover {
+            background-color: #ffea00;
+            transform: scale(1.05) translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 214, 0, 0.5);
         }
 
         #hashtag {
-            margin-top: 20px;
-            color: #7f8c8d;
+            margin-top: 35px;
+            color: #78909c;
             font-weight: bold;
+            font-size: 1rem;
+            opacity: 0.8;
         }
     </style>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
 
 <div id="quiz-container">
     <div class="header">
-        <h2>ساينس كبسول - الصف الرابع</h2>
-        <p>المفهوم الأول: الطاقة وتحولاتها</p>
+        <div class="header-icon">💡</div>
+        <h2>كبسولة العلوم</h2>
+        <p style="color: #616161; font-weight: bold; font-size: 1.1rem; margin-top: 0;">المفهوم الأول: الطاقة وتحولاتها</p>
     </div>
 
-    <div class="progress-bar"><div id="progress"></div></div>
+    <div class="progress-bar-container">
+        <div id="progress-bar"></div>
+    </div>
 
     <div id="game-section">
-        <div class="question" id="question-text">جاري التحميل...</div>
+        <div class="question" id="question-text">جاري تحضير الكبسولة...</div>
         <div class="options" id="options-container"></div>
     </div>
 
     <div id="score-container">
-        <h1>انتهى الاختبار! 🎉</h1>
-        <p style="font-size: 1.5rem;">درجتك هي: <span id="final-score">0</span> من 50</p>
-        <p id="knowledge-text">علم ينتفع به</p>
-        <button class="btn-restart" onclick="location.reload()">إعادة الاختبار</button>
+        <h1>أحسنت صنعاً! 🎉</h1>
+        <div class="final-score-text">لقد جمعت <span id="final-score">0</span> من 50 نقطة طاقة!</div>
+        <p id="knowledge-text" style="font-size: 1.3rem; color: #546e7a;">علم ينتفع به.. أنت بطل حقيقي!</p>
+        <button class="btn-restart" onclick="location.reload()">جرب كبسولة أخرى؟</button>
     </div>
 
     <div id="hashtag">#ScienceCapsule #ساينس_كبسول</div>
 </div>
 
-<audio id="sound-correct" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
-<audio id="sound-wrong" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3"></audio>
+<audio id="sound-correct" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3" preload="auto"></audio>
+<audio id="sound-wrong" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3" preload="auto"></audio>
 
 <script>
+    // [جميع الأسئلة الـ 50 هنا] -- نفس مصفوفة الأسئلة من الرد السابق، سأدرجها كاملة لضمان عمل الملف فوراً
     const questions = [
         { q: "معظم الطاقة التي نستخدمها في حياتنا اليومية تعود في أصلها إلى:", options: ["القمر", "الأرض", "الشمس", "الرياح"], correct: 2 },
         { q: "في الآلة الحاسبة، تتحول الطاقة الشمسية إلى طاقة ....... لتشغيلها:", options: ["كيميائية", "كهربائية", "حركية", "صوتية"], correct: 1 },
@@ -203,50 +360,96 @@
 
     const questionText = document.getElementById("question-text");
     const optionsContainer = document.getElementById("options-container");
-    const progress = document.getElementById("progress");
+    const progressBar = document.getElementById("progress-bar");
     const gameSection = document.getElementById("game-section");
     const scoreContainer = document.getElementById("score-container");
     const finalScoreSpan = document.getElementById("final-score");
+    const quizContainer = document.getElementById("quiz-container");
     const soundCorrect = document.getElementById("sound-correct");
     const soundWrong = document.getElementById("sound-wrong");
 
     function loadQuestion() {
         const currentQuestion = questions[currentQuestionIndex];
-        questionText.innerText = `${currentQuestionIndex + 1}. ${currentQuestion.q}`;
-        optionsContainer.innerHTML = "";
+        
+        // Fading effect out
+        questionText.style.opacity = 0;
+        optionsContainer.style.opacity = 0;
 
-        currentQuestion.options.forEach((option, index) => {
-            const button = document.createElement("button");
-            button.innerText = option;
-            button.classList.add("option-btn");
-            button.onclick = () => checkAnswer(index, button);
-            optionsContainer.appendChild(button);
-        });
+        setTimeout(() => {
+            questionText.innerText = `[ ${currentQuestionIndex + 1} ] ${currentQuestion.q}`;
+            optionsContainer.innerHTML = "";
 
-        progress.style.width = `${(currentQuestionIndex / questions.length) * 100}%`;
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement("button");
+                button.innerText = option;
+                button.classList.add("option-btn");
+                // Adding 'delay' for waterfall effect on options appearance
+                button.style.animation = `finalScorePop 0.4s ease ${index * 0.1}s both`;
+                button.onclick = () => checkAnswer(index, button);
+                optionsContainer.appendChild(button);
+            });
+            
+            // Fading effect in
+            questionText.style.opacity = 1;
+            optionsContainer.style.opacity = 1;
+            
+            // Update Progress Bar
+            let progressPercentage = (currentQuestionIndex / questions.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            
+            // Change progress bar color based on progress
+            if (currentQuestionIndex > questions.length * 0.8) {
+                progressBar.style.background = "linear-gradient(90deg, #66bb6a, #2ecc71)"; // Green at the end
+            } else if (currentQuestionIndex > questions.length * 0.5) {
+                progressBar.style.background = "linear-gradient(90deg, #ffd600, #ffea00)"; // Yellow in middle
+            }
+
+        }, 300);
     }
 
     function checkAnswer(selectedIndex, button) {
         const correctIndex = questions[currentQuestionIndex].correct;
         const allButtons = document.querySelectorAll(".option-btn");
 
+        // Disable all buttons immediately
         allButtons.forEach(btn => btn.style.pointerEvents = "none");
 
         if (selectedIndex === correctIndex) {
             button.classList.add("correct");
             score++;
             soundCorrect.play();
+            // Container pulse effect for correct answer
+            quizContainer.style.borderColor = "var(--success-color)";
+            quizContainer.style.boxShadow = "0 20px 60px rgba(102, 187, 106, 0.2)";
+
             setTimeout(() => {
+                resetContainerStyle();
                 nextQuestion();
-            }, 1000);
+            }, 1000); // 1 second for correct
         } else {
             button.classList.add("wrong");
-            allButtons[correctIndex].classList.add("correct");
             soundWrong.play();
+            
+            // Container shake effect for wrong answer
+            quizContainer.style.borderColor = "var(--error-color)";
+            quizContainer.style.boxShadow = "0 20px 60px rgba(239, 83, 80, 0.2)";
+            quizContainer.classList.add('wrong-shake'); // add a CSS shake later if desired
+
+            // Show correct answer after a short delay
             setTimeout(() => {
+                allButtons[correctIndex].classList.add("correct-answer-show");
+            }, 300);
+
+            setTimeout(() => {
+                resetContainerStyle();
                 nextQuestion();
-            }, 2000);
+            }, 2500); // 2.5 seconds for wrong so they see the correct one
         }
+    }
+    
+    function resetContainerStyle() {
+        quizContainer.style.borderColor = "rgba(255,255,255,0.5)";
+        quizContainer.style.boxShadow = "0 20px 60px rgba(0,0,0,0.1), 0 10px 20px rgba(0,0,0,0.05)";
     }
 
     function nextQuestion() {
@@ -261,10 +464,24 @@
     function showResults() {
         gameSection.style.display = "none";
         scoreContainer.style.display = "block";
-        progress.style.width = "100%";
+        progressBar.style.width = "100%";
+        progressBar.style.background = "#66bb6a";
         finalScoreSpan.innerText = score;
+        
+        // Customize text based on score
+        const knowledgeText = document.getElementById("knowledge-text");
+        if (score === 50) {
+            knowledgeText.innerText = "مدهش! أنت خبير طاقة عبقري! 🌟🏆";
+        } else if (score >= 40) {
+            knowledgeText.innerText = "ممتاز جداً! معلوماتك قوية جداً! 💪";
+        } else if (score >= 25) {
+            knowledgeText.innerText = "جيد جداً، لقد تعلمت الكثير عن الطاقة!";
+        } else {
+            knowledgeText.innerText = "محاولة جيدة، راجع الكبسولات وحاول مرة أخرى!";
+        }
     }
 
+    // Start Game
     loadQuestion();
 </script>
 
