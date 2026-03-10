@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة العلوم التفاعلية - المفهوم الأول</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --bg-color: #f0f3f4;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        #quiz-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        .header {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+
+        .question {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            font-size: 1.1rem;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover {
+            border-color: var(--secondary-color);
+            background: #f7fbfe;
+        }
+
+        .correct {
+            background-color: var(--success-color) !important;
+            color: white !important;
+            border-color: #27ae60 !important;
+        }
+
+        .wrong {
+            background-color: var(--error-color) !important;
+            color: white !important;
+            border-color: #c0392b !important;
+        }
+
+        #score-container {
+            display: none;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        #progress {
+            height: 100%;
+            background: var(--secondary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .btn-restart {
+            margin-top: 20px;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        #hashtag {
+            margin-top: 20px;
+            color: #7f8c8d;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div class="header">
+        <h2>ساينس كبسول - الصف الرابع</h2>
+        <p>المفهوم الأول: الطاقة وتحولاتها</p>
+    </div>
+
+    <div class="progress-bar"><div id="progress"></div></div>
+
+    <div id="game-section">
+        <div class="question" id="question-text">جاري التحميل...</div>
+        <div class="options" id="options-container"></div>
+    </div>
+
+    <div id="score-container">
+        <h1>انتهى الاختبار! 🎉</h1>
+        <p style="font-size: 1.5rem;">درجتك هي: <span id="final-score">0</span> من 50</p>
+        <p id="knowledge-text">علم ينتفع به</p>
+        <button class="btn-restart" onclick="location.reload()">إعادة الاختبار</button>
+    </div>
+
+    <div id="hashtag">#ScienceCapsule #ساينس_كبسول</div>
+</div>
+
+<audio id="sound-correct" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
+<audio id="sound-wrong" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3"></audio>
+
+<script>
+    const questions = [
+        { q: "معظم الطاقة التي نستخدمها في حياتنا اليومية تعود في أصلها إلى:", options: ["القمر", "الأرض", "الشمس", "الرياح"], correct: 2 },
+        { q: "في الآلة الحاسبة، تتحول الطاقة الشمسية إلى طاقة ....... لتشغيلها:", options: ["كيميائية", "كهربائية", "حركية", "صوتية"], correct: 1 },
+        { q: "تختزن البطاريات داخل ألعاب التحكم عن بعد طاقة:", options: ["ميكانيكية", "كيميائية", "حرارية", "ضوئية"], correct: 1 },
+        { q: "عربة استكشاف المريخ 'كيريوسيتي' تحتاج إلى طاقة ....... للعمل:", options: ["عضلية", "كهربائية", "وقود سائل", "بخارية"], correct: 1 },
+        { q: "المسافة بين كوكب الأرض وكوكب المريخ تبلغ حوالي:", options: ["54 كيلومتر", "54 مليون كم", "540 كم", "5400 كم"], correct: 1 },
+        { q: "عند نفاذ بطارية لعبة، يمكننا إعادة تشغيلها عن طريق:", options: ["وضعها في الماء", "استبدال البطارية", "تركها لتستريح", "تقليل وزنها"], correct: 1 },
+        { q: "وظيفة الألواح الشمسية على 'كيريوسيتي' هي تحويل طاقة الشمس إلى:", options: ["طاقة حركة", "طاقة كهرباء", "طاقة صوت", "طاقة وضع"], correct: 1 },
+        { q: "الطاقة التي يتم استهلاكها في المكواة الكهربائية هي طاقة:", options: ["حرارية", "كهربائية", "كيميائية", "صوتية"], correct: 1 },
+        { q: "في سلسلة طاقة احتراق الخشب، تتحول الطاقة الكيميائية إلى طاقة:", options: ["حرارية وضوئية", "حركية فقط", "صوتية فقط", "كهربائية"], correct: 0 },
+        { q: "أغلب الطاقة المهدرة في الأجهزة المنزلية تخرج في صورة:", options: ["ضوء", "حرارة", "كهرباء", "طاقة وضع"], correct: 1 },
+        { q: "عند استخدام مجفف الشعر، تعتبر الطاقة ....... طاقة مهدرة:", options: ["الحرارية", "الصوتية", "الحركية", "الرياح"], correct: 1 },
+        { q: "النباتات تختزن طاقة الشمس في شكل طاقة كيميائية داخل:", options: ["الجذور فقط", "أجزاء النبات", "التربة", "الهواء"], correct: 1 },
+        { q: "الفحم المستخدم في محطات توليد الكهرباء يتكون من بقايا:", options: ["حيوانات بحرية", "أشجار قديمة", "صخور بركانية", "معادن"], correct: 1 },
+        { q: "في المصباح الكهربي، تتحول الكهرباء إلى ضوء و.......:", options: ["حركة", "حرارة", "صوت", "طاقة وضع"], correct: 1 },
+        { q: "قانون بقاء الطاقة ينص على أن الطاقة لا:", options: ["تتحول", "تفنى", "تتغير", "تنتقل"], correct: 1 },
+        { q: "عند ركوب الدراجة، تتحول الطاقة الكيميائية في جسمك إلى طاقة:", options: ["ضوئية", "حركية", "نووية", "مغناطيسية"], correct: 1 },
+        { q: "السلوك الذي يضمن بقاء كيريوسيتي تعمل لسنوات هو استخدام:", options: ["بطاريات AA", "الألواح الشمسية", "شاحن حائط", "الوقود"], correct: 1 },
+        { q: "الجرس اليدوي يعتمد على تحويل طاقة ....... إلى طاقة صوتية:", options: ["الكهرباء", "الحركة", "الكيمياء", "الضوء"], correct: 1 },
+        { q: "إذا استهلك جهاز 100 وحدة طاقة وخرج منه 80 وحدة مفيدة، فإن 20 وحدة هي طاقة:", options: ["مدمرة", "مهدرة", "مخترعة", "داخلة"], correct: 1 },
+        { q: "أي مما يلي يعتبر جهازاً يحول الطاقة الكيميائية إلى طاقة حركية؟", options: ["المصباح", "ساعة تعمل بالبطارية", "المكواة", "الراديو"], correct: 1 },
+        { q: "الطاقة المختزنة في الطعام والبطاريات تسمى طاقة:", options: ["كهربائية", "كيميائية", "حرارية", "حركية"], correct: 1 },
+        { q: "تبدأ سلاسل الطاقة دائماً بـ:", options: ["القمر", "الأرض", "الشمس", "النجوم"], correct: 2 },
+        { q: "الطاقة المهدرة في المصباح الكهربي هي طاقة:", options: ["ضوئية", "حرارية", "كيميائية", "صوتية"], correct: 1 },
+        { q: "نستخدم ....... لتحويل الطاقة الشمسية إلى طاقة كهربائية:", options: ["المروحة", "الخلايا الشمسية", "المكواة", "المصباح"], correct: 1 },
+        { q: "عند حرق الوقود، تتحول الطاقة الكيميائية إلى طاقة:", options: ["صوتية", "حرارية", "نووية", "مغناطيسية"], correct: 1 },
+        { q: "الطاقة الداخلة للمروحة الكهربائية هي طاقة:", options: ["كيميائية", "حركية", "كهربائية", "حرارية"], correct: 2 },
+        { q: "مجفف الشعر والمدفأة يشتركان في إنتاج طاقة:", options: ["ضوئية", "حرارية", "كيميائية", "صوتية"], correct: 1 },
+        { q: "عند حرق الفحم في محطات الطاقة تنتج طاقة ....... لتحريك التوربينات:", options: ["صوتية", "حرارية", "مغناطيسية", "ضوئية"], correct: 1 },
+        { q: "المدخلات في الجرس الكهربي هي طاقة:", options: ["حركية", "كهربائية", "صوتية", "ضوئية"], correct: 1 },
+        { q: "تساعدنا ....... في معرفة مسار وتحولات الطاقة:", options: ["الخلايا الشمسية", "سلاسل الطاقة", "البطاريات", "التوربينات"], correct: 1 },
+        { q: "الطاقة الناتجة من الراديو هي طاقة:", options: ["صوتية", "ضوئية", "حركية", "كيميائية"], correct: 0 },
+        { q: "يختزن الزنبرك المضغوط طاقة:", options: ["حركية", "وضع", "حرارية", "كهربائية"], correct: 1 },
+        { q: "عندما نأكل برتقالة، نحصل على طاقة ....... مختزنة:", options: ["نووية", "كيميائية", "صوتية", "كهربائية"], correct: 1 },
+        { q: "عند فرك اليدين معاً تتحول طاقة الحركة إلى طاقة:", options: ["حرارية", "صوتية", "ضوئية", "كهربائية"], correct: 0 },
+        { q: "يحول المصباح اليدوي الطاقة الكيميائية إلى طاقة:", options: ["حركية", "ضوئية", "صوتية", "نووية"], correct: 1 },
+        { q: "الطاقة التي تستهلكها المحركات للعمل هي طاقة:", options: ["مدخلة", "مخرجة", "مهدرة", "مفيدة"], correct: 0 },
+        { q: "تنتج الغسالة طاقة حركية وطاقة ....... مهدرة:", options: ["صوتية", "ضوئية", "كيميائية", "وضع"], correct: 0 },
+        { q: "الأسلاك التي تنقل الكهرباء للمنازل تُصنع من:", options: ["البلاستيك", "النحاس", "الخشب", "الزجاج"], correct: 1 },
+        { q: "الطاقة الناتجة من السخان الكهربي هي طاقة:", options: ["صوتية", "ضوئية", "حرارية", "حركية"], correct: 2 },
+        { q: "يطلق على الطاقة التي لا يستخدمها الجهاز في وظيفته طاقة:", options: ["داخلة", "مستهلكة", "مهدرة", "مفيدة"], correct: 2 },
+        { q: "تستمد السيارات اللعبة طاقتها من:", options: ["البطاريات", "الهواء", "الطعام", "الماء"], correct: 0 },
+        { q: "الغرض من الخلاط هو الحصول على طاقة:", options: ["صوتية", "حركية", "حرارية", "كيميائية"], correct: 1 },
+        { q: "يختزن الوقود طاقة ....... تخرج عند حرقه:", options: ["كيميائية", "حركية", "صوتية", "كهربائية"], correct: 0 },
+        { q: "تتحول الكهرباء في المكواة إلى طاقة:", options: ["حرارية", "حركية", "صوتية", "مغناطيسية"], correct: 0 },
+        { q: "عندما تسخن الأجهزة عند استخدامها طويلاً، تكون هذه الطاقة:", options: ["مفيدة", "مهدرة", "مخزنة", "داخلة"], correct: 1 },
+        { q: "المصدر الأساسي لكل أنواع الوقود هو:", options: ["الرياح", "الماء", "الشمس", "باطن الأرض"], correct: 2 },
+        { q: "عند استخدام البطارية في الكشاف، تتحول الطاقة الكيميائية إلى طاقة:", options: ["صوتية", "كهربائية", "حركية", "وضع"], correct: 1 },
+        { q: "المركبة التي هبطت على سطح المريخ هي:", options: ["كيريوسيتي", "تيتانيك", "أبولو", "ديسكفري"], correct: 0 },
+        { q: "يحتاج الإنسان للطاقة لكي يتمكن من:", options: ["الحركة", "النمو", "التفكير", "كل ما سبق"], correct: 3 },
+        { q: "مدخلات الطاقة للغسالة هي طاقة:", options: ["حركية", "كهربائية", "حرارية", "صوتية"], correct: 1 }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const progress = document.getElementById("progress");
+    const gameSection = document.getElementById("game-section");
+    const scoreContainer = document.getElementById("score-container");
+    const finalScoreSpan = document.getElementById("final-score");
+    const soundCorrect = document.getElementById("sound-correct");
+    const soundWrong = document.getElementById("sound-wrong");
+
+    function loadQuestion() {
+        const currentQuestion = questions[currentQuestionIndex];
+        questionText.innerText = `${currentQuestionIndex + 1}. ${currentQuestion.q}`;
+        optionsContainer.innerHTML = "";
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement("button");
+            button.innerText = option;
+            button.classList.add("option-btn");
+            button.onclick = () => checkAnswer(index, button);
+            optionsContainer.appendChild(button);
+        });
+
+        progress.style.width = `${(currentQuestionIndex / questions.length) * 100}%`;
+    }
+
+    function checkAnswer(selectedIndex, button) {
+        const correctIndex = questions[currentQuestionIndex].correct;
+        const allButtons = document.querySelectorAll(".option-btn");
+
+        allButtons.forEach(btn => btn.style.pointerEvents = "none");
+
+        if (selectedIndex === correctIndex) {
+            button.classList.add("correct");
+            score++;
+            soundCorrect.play();
+            setTimeout(() => {
+                nextQuestion();
+            }, 1000);
+        } else {
+            button.classList.add("wrong");
+            allButtons[correctIndex].classList.add("correct");
+            soundWrong.play();
+            setTimeout(() => {
+                nextQuestion();
+            }, 2000);
+        }
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        gameSection.style.display = "none";
+        scoreContainer.style.display = "block";
+        progress.style.width = "100%";
+        finalScoreSpan.innerText = score;
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
